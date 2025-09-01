@@ -7,13 +7,10 @@ workflow INPUT_CHECK {
     samplesheet // file: /path/to/samplesheet.csv
 
     main:
-    samplesheet
-        .splitCsv(header:true, sep:'\t')
-        .map { row -> fastq_channel(row) }
-        .set { reads }
+    samplesheet.view()
 
     emit:
-    reads // channel: [ val(meta), [ reads ] ]
+    csv = samplesheet // dummy output until validation in place
 }
 
 // Function to get list of [ meta, [ fastq_1, fastq_2 ] ]

@@ -2,47 +2,41 @@
 
 nextflow.enable.dsl = 2
 
-// TODO: Update this block with a description and the name of the pipeline
 /**
 ===============================
-Pipeline
+Illumina Demux Pipeline
 ===============================
 
-This Pipeline performs ....
+This Pipeline performs demultiplexing of Illumina runs
 
 ### Homepage / git
-git@github.com:marchoeppner/pipeline.git
+git@github.com:marchoeppner/illumina_demux.git
 
 **/
 
 // Pipeline version
 params.version = workflow.manifest.version
 
-// TODO: Rename this to something matching this pipeline, e.g. "AMPLICONS"
-include { MAIN }                from './workflows/main'
+include { ILLUMINA_DEMUX }      from './workflows/illumina_demux'
 include { PIPELINE_COMPLETION } from './subworkflows/pipeline_completion'
 include { paramsSummaryLog }    from 'plugin/nf-schema'
 
 workflow {
 
-    def summary = [:]
-
     multiqc_report = Channel.from([])
     if (!workflow.containerEngine) {
-        log.info "\033[1;31mRunning with Conda is not recommended in production!\033[0m\n\033[0;31mConda environments are not guaranteed to be reproducible - for a discussion, see https://pubmed.ncbi.nlm.nih.gov/29953862/.\033[0m"
+        log.info "\033[1;31mRunning with Conda is currently not supported!\033[0m\n"
     }
 
     WorkflowMain.initialise(workflow, params, log)
-    // TODO: Rename this and the file under lib/ to something matching this pipeline (e.g. WorkflowAmplicons)
     WorkflowPipeline.initialise(params, log)
 
     // Print summary of supplied parameters
     log.info paramsSummaryLog(workflow)
 
-    // TODO: Rename to something matching this pipeline (see above)
-    MAIN()
+    ILLUMINA_DEMUX()
 
-    multiqc_report = multiqc_report.mix(MAIN.out.qc).toList()
+    multiqc_report = multiqc_report.mix(ILLUMINA_DEMUX.out.qc).toList()
     
     // Reporting worfklow
     PIPELINE_COMPLETION()

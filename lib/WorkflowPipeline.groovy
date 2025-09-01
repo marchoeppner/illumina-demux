@@ -12,9 +12,12 @@ class WorkflowPipeline {
             log.info 'Must provide a run_name (--run_name)'
             System.exit(1)
         }
-        if (!params.input && !params.build_references) {
-            log.info "Pipeline requires a sample sheet as input (--input)"
+        if (!params.input) {
+            log.info "Pipeline requires a run directory as input (--input)"
             System.exit(1)
+        }
+        if (!params.samplesheet) {
+            log.info "No sample sheet specified (--samplesheet) - will look for it in the run directory..."
         }
     }
 
